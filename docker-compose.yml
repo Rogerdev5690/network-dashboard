@@ -1,0 +1,18 @@
+services:
+  network-dashboard:
+    build: .
+    container_name: network-dashboard
+    # No Docker Desktop (Windows/Mac) network_mode: host NÃO expõe a LAN física
+    # (o container roda numa VM WSL2/HyperKit) e, além disso, a porta precisa
+    # estar publicada para o Tailscale (rodando no Windows host) alcançar o
+    # container. Por isso usamos bridge + "ports" aqui.
+    #
+    # Se um dia rodar isso num host Linux nativo (não Docker Desktop), pode
+    # trocar as duas linhas abaixo por "network_mode: host" para a varredura
+    # ARP enxergar os dispositivos reais da LAN.
+    ports:
+      - "8501:8501"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    restart: unless-stopped

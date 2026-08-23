@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sulnet | Teste de Velocidade</title>
+<style>
+  :root {
+    --bg: #fff8f3;
+    --card-bg: #ffffff;
+    --text: #1a1a1a;
+    --text-muted: #6b6460;
+    --accent: #ff6a00;
+    --accent-dark: #e35e00;
+    --good: #16a34a;
+    --warn: #d97706;
+    --bad: #dc2626;
+    --border: #f0e0d3;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100%;
+  }
+
+  .wrap {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  .logo-row {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 0 0 28px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(20, 30, 50, 0.06);
+  }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .btn:hover:not(:disabled) { background: var(--accent-dark); }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:disabled { background: #a9b4c4; cursor: default; }
+
+  .status-line {
+    text-align: center;
+    margin-top: 16px;
+    min-height: 20px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .chart-wrap {
+    display: none;
+    margin-top: 16px;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 12px 12px 8px;
+  }
+  .chart-wrap.show { display: block; }
+  .chart-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 120px;
+  }
+  .chart-live-value {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .chart-live-unit {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #c8d0dc;
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .results {
+    display: none;
+    margin-top: 24px;
+  }
+  .results.show { display: block; }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .metric {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .metric.full { grid-column: 1 / -1; }
+
+  .metric-value {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .metric-unit {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .metric-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .verdict {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .verdict.good { background: #e9f9ee; color: #14712f; }
+  .verdict.warn { background: #fef4e6; color: #92610a; }
+  .verdict.bad  { background: #fdecec; color: #a1231d; }
+  .verdict-icon { font-size: 20px; flex: none; }
+
+  .tips {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .again-btn {
+    margin-top: 18px;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+  .again-btn:hover:not(:disabled) { background: #fff1e6; }
+
+  footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151c;
+      --card-bg: #1a1f29;
+      --text: #eef1f6;
+      --text-muted: #9aa4b2;
+      --border: #2a3140;
+    }
+    .metric { background: #12151c; }
+    .verdict.good { background: #0f2b1a; color: #4ade80; }
+    .verdict.warn { background: #302008; color: #fbbf24; }
+    .verdict.bad  { background: #331313; color: #f87171; }
+    .again-btn:hover:not(:disabled) { background: #2b1f14; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo-row"><span class="wordmark">📶 SULNET</span></div>
+  <h1>Teste de Velocidade</h1>
+  <p class="subtitle">Verifique a velocidade e a qualidade da sua internet agora</p>
+
+  <div class="card">
+    <button class="btn" id="startBtn">Iniciar Teste</button>
+    <div class="status-line" id="statusLine"></div>
+
+    <div class="chart-wrap" id="chartWrap">
+      <div class="chart-live-value" id="chartLiveValue">–</div>
+      <div class="chart-live-unit" id="chartLiveUnit">Mbps</div>
+      <canvas id="chart" width="600" height="120"></canvas>
+    </div>
+
+    <div class="results" id="results">
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-value" id="downloadVal">–</div>
+          <div class="metric-unit">Mbps</div>
+          <div class="metric-label">⬇️ Download</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="uploadVal">–</div>
+          <div class="metric-unit">Mbps</div>
+          <div class="metric-label">⬆️ Upload</div>
+        </div>
+        <div class="metric full">
+          <div class="metric-value" id="latencyVal">–</div>
+          <div class="metric-unit">ms de latência</div>
+          <div class="metric-label">📡 Tempo de resposta</div>
+        </div>
+      </div>
+
+      <div class="verdict" id="verdict"></div>
+      <p class="tips" id="tips"></p>
+
+      <button class="btn again-btn" id="againBtn">Testar novamente</button>
+    </div>
+  </div>
+
+  <footer>Teste roda direto no seu navegador. Nenhum programa é instalado.<br>Oferecido por Sulnet.</footer>
+</div>
+
+<script>
+(function () {
+  const startBtn = document.getElementById("startBtn");
+  const againBtn = document.getElementById("againBtn");
+  const statusLine = document.getElementById("statusLine");
+  const results = document.getElementById("results");
+  const downloadVal = document.getElementById("downloadVal");
+  const uploadVal = document.getElementById("uploadVal");
+  const latencyVal = document.getElementById("latencyVal");
+  const verdictEl = document.getElementById("verdict");
+  const tipsEl = document.getElementById("tips");
+  const chartWrap = document.getElementById("chartWrap");
+  const chartCanvas = document.getElementById("chart");
+  const chartLiveValue = document.getElementById("chartLiveValue");
+  const chartCtx = chartCanvas.getContext("2d");
+
+  const DOWN_URL = (bytes) => `https://speed.cloudflare.com/__down?bytes=${bytes}`;
+  const UP_URL = "https://speed.cloudflare.com/__up";
+
+  function setStatus(text) {
+    statusLine.innerHTML = text ? `<span class="spinner"></span>${text}` : "";
+  }
+
+  // --- Gráfico ao vivo (canvas simples, sem biblioteca externa) ---
+  let chartSamples = [];
+  let chartMaxY = 10;
+
+  function resetChart() {
+    chartSamples = [];
+    chartMaxY = 10;
+    chartLiveValue.textContent = "–";
+    drawChart();
+  }
+
+  function pushChartSample(mbps) {
+    chartSamples.push(Math.max(0, mbps));
+    if (chartSamples.length > 50) chartSamples.shift();
+    chartMaxY = Math.max(10, ...chartSamples) * 1.2;
+    chartLiveValue.textContent = mbps.toFixed(0);
+    drawChart();
+  }
+
+  function drawChart() {
+    const w = chartCanvas.width;
+    const h = chartCanvas.height;
+    chartCtx.clearRect(0, 0, w, h);
+
+    // linhas de grade horizontais
+    chartCtx.strokeStyle = "rgba(120,120,120,0.15)";
+    chartCtx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      const y = (h / 4) * i;
+      chartCtx.beginPath();
+      chartCtx.moveTo(0, y);
+      chartCtx.lineTo(w, y);
+      chartCtx.stroke();
+    }
+
+    if (chartSamples.length < 2) return;
+
+    const stepX = w / 49; // espaço fixo para até 50 amostras
+    const points = chartSamples.map((v, i) => ({
+      x: i * stepX,
+      y: h - (v / chartMaxY) * h,
+    }));
+
+    // área preenchida
+    chartCtx.beginPath();
+    chartCtx.moveTo(points[0].x, h);
+    points.forEach((p) => chartCtx.lineTo(p.x, p.y));
+    chartCtx.lineTo(points[points.length - 1].x, h);
+    chartCtx.closePath();
+    chartCtx.fillStyle = "rgba(255,106,0,0.15)";
+    chartCtx.fill();
+
+    // linha
+    chartCtx.beginPath();
+    points.forEach((p, i) => (i === 0 ? chartCtx.moveTo(p.x, p.y) : chartCtx.lineTo(p.x, p.y)));
+    chartCtx.strokeStyle = "#ff6a00";
+    chartCtx.lineWidth = 2.5;
+    chartCtx.lineJoin = "round";
+    chartCtx.stroke();
+  }
+
+  async function measureLatency(samples = 5) {
+    const times = [];
+    for (let i = 0; i < samples; i++) {
+      const t0 = performance.now();
+      await fetch(DOWN_URL(0), { cache: "no-store" });
+      times.push(performance.now() - t0);
+    }
+    times.sort((a, b) => a - b);
+    return times[Math.floor(times.length / 2)]; // mediana
+  }
+
+  // Testadores "de verdade" (Speedtest.net, Fast.com, speed.cloudflare.com)
+  // usam VÁRIAS conexões simultâneas, por uma JANELA DE TEMPO (não um número
+  // fixo de blocos), para dar tempo do TCP atingir o regime de velocidade
+  // real do link — uma única conexão, ou uma rajada curta, tem teto bem
+  // abaixo da capacidade real (limite de janela TCP em função da latência),
+  // então medir pouco e sequencial subestima a velocidade de verdade.
+  const PARALLEL_STREAMS = 8;
+  const DOWNLOAD_DURATION_MS = 7000;
+  const UPLOAD_DURATION_MS = 6000;
+  const SAMPLE_INTERVAL_MS = 200;
+
+  async function measureDownload(onSample) {
+    // aquecimento (ignora resultado, só "acorda" a conexão/DNS/TLS)
+    await fetch(DOWN_URL(200000), { cache: "no-store" });
+
+    const CHUNK_SIZE = 25_000_000; // pedimos um bloco grande; paramos por tempo, não por tamanho
+    let totalBytes = 0;
+    const start = performance.now();
+    let lastTime = start;
+    let lastBytes = 0;
+
+    const sampler = setInterval(() => {
+      const now = performance.now();
+      const dt = (now - lastTime) / 1000;
+      const db = totalBytes - lastBytes;
+      if (dt > 0) onSample((db * 8) / dt / 1_000_000);
+      lastTime = now;
+      lastBytes = totalBytes;
+    }, SAMPLE_INTERVAL_MS);
+
+    async function oneStream() {
+      while (performance.now() - start < DOWNLOAD_DURATION_MS) {
+        const res = await fetch(DOWN_URL(CHUNK_SIZE), { cache: "no-store" });
+        const reader = res.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          totalBytes += value.length;
+          if (performance.now() - start >= DOWNLOAD_DURATION_MS) {
+            reader.cancel().catch(() => {});
+            break;
+          }
+        }
+      }
+    }
+
+    await Promise.all(Array.from({ length: PARALLEL_STREAMS }, oneStream));
+    clearInterval(sampler);
+
+    const totalSeconds = (performance.now() - start) / 1000;
+    return (totalBytes * 8) / totalSeconds / 1_000_000; // Mbps
+  }
+
+  async function measureUpload(onSample) {
+    const CHUNK_SIZE = 4_000_000;
+    let totalBytes = 0;
+    const start = performance.now();
+    let lastTime = start;
+    let lastBytes = 0;
+
+    const sampler = setInterval(() => {
+      const now = performance.now();
+      const dt = (now - lastTime) / 1000;
+      const db = totalBytes - lastBytes;
+      if (dt > 0) onSample((db * 8) / dt / 1_000_000);
+      lastTime = now;
+      lastBytes = totalBytes;
+    }, SAMPLE_INTERVAL_MS);
+
+    function xhrUpload() {
+      return new Promise((resolve) => {
+        const xhr = new XMLHttpRequest();
+        let lastLoaded = 0;
+        xhr.upload.addEventListener("progress", (e) => {
+          totalBytes += e.loaded - lastLoaded;
+          lastLoaded = e.loaded;
+        });
+        xhr.addEventListener("loadend", () => resolve());
+        xhr.open("POST", UP_URL);
+        xhr.send(new Blob([new Uint8Array(CHUNK_SIZE)]));
+      });
+    }
+
+    async function oneStream() {
+      while (performance.now() - start < UPLOAD_DURATION_MS) {
+        await xhrUpload();
+      }
+    }
+
+    await Promise.all(Array.from({ length: PARALLEL_STREAMS }, oneStream));
+    clearInterval(sampler);
+
+    const totalSeconds = (performance.now() - start) / 1000;
+    return (totalBytes * 8) / totalSeconds / 1_000_000; // Mbps
+  }
+
+  function renderVerdict(download, upload, latency) {
+    let level, icon, msg, tips;
+    if (download >= 25 && latency <= 100) {
+      level = "good"; icon = "✅";
+      msg = "Sua conexão está ótima! Ideal para navegação, streaming e videochamadas.";
+      tips = "";
+    } else if (download >= 10 && latency <= 200) {
+      level = "warn"; icon = "⚠️";
+      msg = "Sua conexão está razoável, mas pode apresentar lentidão em vídeos e chamadas.";
+      tips = "Dica: aproxime-se do roteador, feche aplicativos que usam muita internet e, se possível, use cabo em vez de Wi-Fi.";
+    } else {
+      level = "bad"; icon = "🚫";
+      msg = "Sua conexão está com problemas de velocidade ou instabilidade.";
+      tips = "Dica: reinicie seu roteador (desligue por 30s e ligue de novo) e teste novamente. Se persistir, entre em contato com o suporte.";
+    }
+    verdictEl.className = `verdict ${level}`;
+    verdictEl.innerHTML = `<span class="verdict-icon">${icon}</span><span>${msg}</span>`;
+    tipsEl.textContent = tips;
+  }
+
+  async function runTest() {
+    startBtn.disabled = true;
+    startBtn.style.display = "none";
+    results.classList.remove("show");
+    chartWrap.classList.add("show");
+    downloadVal.textContent = "–";
+    uploadVal.textContent = "–";
+    latencyVal.textContent = "–";
+
+    try {
+      setStatus("Verificando conexão...");
+      resetChart();
+      const latency = await measureLatency();
+      latencyVal.textContent = latency.toFixed(0);
+
+      setStatus("Medindo velocidade de download...");
+      resetChart();
+      document.getElementById("chartLiveUnit").textContent = "Mbps de download";
+      const download = await measureDownload(pushChartSample);
+      downloadVal.textContent = download.toFixed(1);
+
+      setStatus("Medindo velocidade de upload...");
+      resetChart();
+      document.getElementById("chartLiveUnit").textContent = "Mbps de upload";
+      const upload = await measureUpload(pushChartSample);
+      uploadVal.textContent = upload.toFixed(1);
+
+      setStatus("");
+      chartWrap.classList.remove("show");
+      renderVerdict(download, upload, latency);
+      results.classList.add("show");
+    } catch (err) {
+      setStatus("");
+      chartWrap.classList.remove("show");
+      verdictEl.className = "verdict bad";
+      verdictEl.innerHTML = `<span class="verdict-icon">🚫</span><span>Não foi possível completar o teste. Verifique se você está conectado à internet e tente novamente.</span>`;
+      tipsEl.textContent = "";
+      results.classList.add("show");
+    } finally {
+      startBtn.disabled = false;
+      startBtn.style.display = "block";
+      startBtn.textContent = "Iniciar Teste";
+    }
+  }
+
+  startBtn.addEventListener("click", runTest);
+  againBtn.addEventListener("click", runTest);
+})();
+</script>
+</body>
+</html>

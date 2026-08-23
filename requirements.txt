@@ -1,0 +1,6 @@
+streamlit>=1.32
+scapy>=2.5
+netifaces>=0.11 ; platform_system != "Windows"
+netifaces-plus>=0.12 ; platform_system == "Windows"
+psutil>=5.9
+speedtest-cli>=2.1

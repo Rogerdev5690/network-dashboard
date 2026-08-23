@@ -1,0 +1,13 @@
+# Ambiente/local
+huawei_provisioner/
+.claude/
+.wrangler/
+deploy-cliente/
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+
+# Node (caso rode wrangler/npx localmente)
+node_modules/
